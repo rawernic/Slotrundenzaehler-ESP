@@ -51,6 +51,41 @@ Wenn der ESP bereits mit einem WLAN verbunden ist:
 
 ## 🆘 Problemlösung
 
+### ❓ "Fehler beim Scannen: Failed to fetch"?
+
+Dieser Fehler tritt auf, wenn dein Gerät nicht mit dem ESP verbunden ist oder der Browser die Seite nicht erreichen kann.
+
+**Lösungen:**
+
+1. ✅ **Prüfe die WiFi-Verbindung:**
+   - Gehe in die WiFi-Einstellungen deines Geräts
+   - Stelle sicher, dass du mit `Rundenzaehler-Setup` verbunden bist
+   - Nicht mit deinem normalen WLAN verbunden sein!
+
+2. ✅ **Prüfe die URL:**
+   - Muss genau `http://192.168.4.1/wifi/config` sein
+   - Nicht `https://` verwenden!
+   - Keine anderen Zeichen oder Leerzeichen
+
+3. ✅ **Warte und versuche es nochmal:**
+   - Der Scan läuft jetzt asynchron und sollte schneller reagieren
+   - Bei "Keine Netzwerke gefunden" einfach nochmal auf "🔍 Netzwerke scannen" klicken
+   - Beim ersten Scan nach dem Start etwas länger warten
+
+4. ✅ **Browser-Cache leeren:**
+   - Safari (iOS): Einstellungen → Safari → Verlauf/Websitedaten löschen
+   - Chrome (Android): Einstellungen → Datenschutz → Browserdaten löschen
+
+5. ✅ **ESP neu starten:**
+   - ESP vom Strom trennen
+   - 5 Sekunden warten
+   - Wieder anschließen
+   - 20-30 Sekunden warten bis AP aktiv ist
+
+6. ✅ **Anderen Browser versuchen:**
+   - Safari → Chrome wechseln oder umgekehrt
+   - Privates/Inkognito-Fenster nutzen
+
 ### ❓ Config Portal erscheint nicht?
 
 **Warte 20-30 Sekunden** nach dem Start. Der ESP versucht zuerst, sich mit gespeicherten Netzwerken zu verbinden.

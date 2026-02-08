@@ -913,44 +913,108 @@ const char WIFI_CONFIG_PAGE[] PROGMEM = R"=="==(
             }
         }
 
+        // Fetch mit Timeout
+        function fetchWithTimeout(url, options = {}, timeout = 30000) {
+            return Promise.race([
+                fetch(url, options),
+                new Promise((_, reject) =>
+                    setTimeout(() => reject(new Error('Timeout - ESP antwortet nicht')), timeout)
+                )
+            ]);
+        }
+
         function scanNetworks() {
             showStatus('Scanne nach Netzwerken...', 'info');
-            document.getElementById('networkList').innerHTML = '<div class="loader"></div>';
-            document.getElementById('networkList').style.display = 'block';
+            const networkList = document.getElementById('networkList');
+            networkList.innerHTML = '<div class="loader"></div>';
+            networkList.style.display = 'block';
 
-            fetch('/wifi/scan')
+            let pollAttempts = 0;
+            const maxPollAttempts = 20; // Max 10 Sekunden (20 * 500ms)
+
+            // Starte den Scan
+            fetchWithTimeout('/wifi/scan', {}, 5000)
                 .then(response => response.json())
                 .then(data => {
-                    const networkList = document.getElementById('networkList');
-                    networkList.innerHTML = '';
-
-                    if (data.networks && data.networks.length > 0) {
-                        data.networks.forEach(network => {
-                            const item = document.createElement('div');
-                            item.className = 'network-item';
-                            item.onclick = () => selectNetwork(network.ssid);
-
-                            const strength = network.rssi;
-                            let signalIcon = '📶';
-                            if (strength > -50) signalIcon = '📶📶📶';
-                            else if (strength > -70) signalIcon = '📶📶';
-
-                            item.innerHTML = `
-                                <span class="network-name">${signalIcon} ${network.ssid}</span>
-                                <span class="network-strength">${strength} dBm</span>
-                            `;
-                            networkList.appendChild(item);
-                        });
-                        showStatus(`${data.networks.length} Netzwerk(e) gefunden`, 'success');
-                    } else {
-                        networkList.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">Keine Netzwerke gefunden</div>';
-                        showStatus('Keine Netzwerke gefunden', 'error');
+                    if (data.status === 'scanning') {
+                        // Scan wurde gestartet, jetzt pollen
+                        pollScanResults();
+                    } else if (data.status === 'complete') {
+                        // Bereits fertig (unwahrscheinlich beim ersten Call)
+                        displayNetworks(data);
                     }
                 })
                 .catch(error => {
-                    console.error('Scan-Fehler:', error);
-                    showStatus('Fehler beim Scannen: ' + error.message, 'error');
+                    handleScanError(error);
                 });
+
+            function pollScanResults() {
+                if (pollAttempts >= maxPollAttempts) {
+                    networkList.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">Scan Timeout</div>';
+                    showStatus('⚠️ Scan dauert zu lange. Bitte nochmal versuchen.', 'error');
+                    return;
+                }
+
+                pollAttempts++;
+
+                setTimeout(() => {
+                    fetchWithTimeout('/wifi/scan', {}, 5000)
+                        .then(response => response.json())
+                        .then(data => {
+                            if (data.status === 'complete') {
+                                displayNetworks(data);
+                            } else if (data.status === 'scanning') {
+                                // Weiter pollen
+                                pollScanResults();
+                            }
+                        })
+                        .catch(error => {
+                            handleScanError(error);
+                        });
+                }, 500);
+            }
+
+            function displayNetworks(data) {
+                networkList.innerHTML = '';
+
+                if (data.networks && data.networks.length > 0) {
+                    data.networks.forEach(network => {
+                        const item = document.createElement('div');
+                        item.className = 'network-item';
+                        item.onclick = () => selectNetwork(network.ssid);
+
+                        const strength = network.rssi;
+                        let signalIcon = '📶';
+                        if (strength > -50) signalIcon = '📶📶📶';
+                        else if (strength > -70) signalIcon = '📶📶';
+
+                        item.innerHTML = `
+                            <span class="network-name">${signalIcon} ${network.ssid}</span>
+                            <span class="network-strength">${strength} dBm</span>
+                        `;
+                        networkList.appendChild(item);
+                    });
+                    showStatus(`✅ ${data.networks.length} Netzwerk(e) gefunden`, 'success');
+                } else {
+                    networkList.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">Keine Netzwerke gefunden</div>';
+                    showStatus('⚠️ Keine Netzwerke gefunden - Nochmal versuchen', 'error');
+                }
+            }
+
+            function handleScanError(error) {
+                console.error('Scan-Fehler:', error);
+                networkList.innerHTML = '<div style="padding: 20px; text-align: center; color: #999;">Fehler beim Scannen</div>';
+
+                let errorMsg = 'Fehler beim Scannen: ';
+                if (error.message.includes('Timeout')) {
+                    errorMsg += 'ESP antwortet nicht. Bitte Verbindung prüfen.';
+                } else if (error.message.includes('Failed to fetch')) {
+                    errorMsg += 'Keine Verbindung zum ESP. Bitte mit "Rundenzaehler-Setup" verbinden!';
+                } else {
+                    errorMsg += error.message;
+                }
+                showStatus(errorMsg, 'error');
+            }
         }
 
         function selectNetwork(ssid) {
@@ -974,44 +1038,65 @@ const char WIFI_CONFIG_PAGE[] PROGMEM = R"=="==(
             saveBtn.textContent = '⏳ Verbinde...';
             showStatus('Speichere Konfiguration und verbinde mit ' + ssid + '...', 'info');
 
-            fetch('/wifi/save', {
+            fetchWithTimeout('/wifi/save', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                 },
                 body: `ssid=${encodeURIComponent(ssid)}&password=${encodeURIComponent(password)}`
+            }, 15000)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                return response.json();
             })
-            .then(response => response.json())
             .then(data => {
                 if (data.success) {
-                    showStatus('✅ Erfolgreich verbunden! Gerät wird neu gestartet...', 'success');
+                    showStatus('✅ Erfolgreich verbunden mit ' + data.ssid + '! IP: ' + data.ip + ' - Gerät wird neu gestartet...', 'success');
                     setTimeout(() => {
-                        window.location.href = '/';
+                        // Versuche zur neuen IP zu wechseln
+                        if (data.ip && data.ip !== '0.0.0.0') {
+                            window.location.href = 'http://' + data.ip;
+                        } else {
+                            window.location.href = '/';
+                        }
                     }, 3000);
                 } else {
-                    showStatus('❌ Verbindung fehlgeschlagen: ' + (data.message || 'Unbekannter Fehler'), 'error');
+                    showStatus('❌ Verbindung fehlgeschlagen: ' + (data.message || 'Unbekannter Fehler') + ' - Bitte Passwort prüfen', 'error');
                     saveBtn.disabled = false;
                     saveBtn.textContent = '💾 Speichern & Verbinden';
                 }
             })
             .catch(error => {
                 console.error('Speichern-Fehler:', error);
-                showStatus('Fehler beim Speichern: ' + error.message, 'error');
+                let errorMsg = 'Fehler: ';
+                if (error.message.includes('Timeout')) {
+                    errorMsg += 'Verbindung dauert zu lange. ESP versucht möglicherweise noch zu verbinden...';
+                } else {
+                    errorMsg += error.message;
+                }
+                showStatus(errorMsg, 'error');
                 saveBtn.disabled = false;
                 saveBtn.textContent = '💾 Speichern & Verbinden';
             });
         }
 
         function checkStatus() {
-            fetch('/wifi/status')
+            fetchWithTimeout('/wifi/status', {}, 5000)
                 .then(response => response.json())
                 .then(data => {
                     if (data.connected) {
                         document.getElementById('currentWifi').style.display = 'block';
                         document.getElementById('currentSsid').textContent = data.ssid + ' (' + data.ip + ')';
+                    } else if (data.mode && data.mode.includes('AP')) {
+                        showStatus('ℹ️ ESP im Setup-Modus. WLAN konfigurieren um fortzufahren.', 'info');
                     }
                 })
-                .catch(error => console.error('Status-Fehler:', error));
+                .catch(error => {
+                    console.warn('Status-Fehler:', error);
+                    // Nicht als Fehler anzeigen, da Status-Check optional ist
+                });
         }
 
         function goToMain() {
@@ -1021,8 +1106,10 @@ const char WIFI_CONFIG_PAGE[] PROGMEM = R"=="==(
         // Status beim Laden prüfen
         window.onload = function() {
             checkStatus();
-            // Automatisch nach Netzwerken scannen
-            scanNetworks();
+            // Warte kurz, dann automatisch scannen
+            setTimeout(() => {
+                scanNetworks();
+            }, 500);
         };
     </script>
 </body>

@@ -325,29 +325,72 @@ void handleWiFiConfig(AsyncWebServerRequest *request) {
 //////////////////////////////////////////////////////////////////////////////////////////
 
 void handleWiFiScan(AsyncWebServerRequest *request) {
-    Serial.println("WiFi Scan gestartet");
+    Serial.println("WiFi Scan angefordert");
 
-    int n = WiFi.scanNetworks();
-    Serial.printf("Scan abgeschlossen. %d Netzwerke gefunden\n", n);
+    // Prüfe den aktuellen Scan-Status
+    int n = WiFi.scanComplete();
 
-    jsonDocument.clear();
-    JsonArray networks = jsonDocument.createNestedArray("networks");
+    if (n == -2) {
+        // Kein Scan läuft, starte einen neuen
+        Serial.println("Starte neuen WiFi Scan...");
+        WiFi.scanNetworks(true, true); // async=true, show_hidden=true
 
-    for (int i = 0; i < n; i++) {
-        JsonObject network = networks.createNestedObject();
-        network["ssid"] = WiFi.SSID(i);
-        network["rssi"] = WiFi.RSSI(i);
-        network["encryption"] = (WiFi.encryptionType(i) ==
+        jsonDocument.clear();
+        jsonDocument["status"] = "scanning";
+        jsonDocument["message"] = "Scan läuft...";
+
+    } else if (n == -1) {
+        // Scan läuft noch
+        Serial.println("Scan läuft bereits...");
+        jsonDocument.clear();
+        jsonDocument["status"] = "scanning";
+        jsonDocument["message"] = "Scan in Bearbeitung...";
+
+    } else if (n == 0) {
+        // Scan fertig, aber keine Netzwerke gefunden
+        Serial.println("Scan abgeschlossen. Keine Netzwerke gefunden");
+        jsonDocument.clear();
+        jsonDocument["status"] = "complete";
+        jsonDocument.createNestedArray("networks"); // Leeres Array für keine Netzwerke
+        WiFi.scanDelete();
+
+    } else {
+        // Scan fertig mit Ergebnissen
+        Serial.printf("Scan abgeschlossen. %d Netzwerke gefunden\n", n);
+
+        jsonDocument.clear();
+        jsonDocument["status"] = "complete";
+        JsonArray networks = jsonDocument.createNestedArray("networks");
+
+        for (int i = 0; i < n; i++) {
+            String ssid = WiFi.SSID(i);
+            // Überspringe leere SSIDs (versteckte Netzwerke)
+            if (ssid.length() == 0) {
+                continue;
+            }
+
+            JsonObject network = networks.createNestedObject();
+            network["ssid"] = ssid;
+            network["rssi"] = WiFi.RSSI(i);
+            network["encryption"] = (WiFi.encryptionType(i) ==
 #ifdef ESP32
-            WIFI_AUTH_OPEN
+                WIFI_AUTH_OPEN
 #else
-            ENC_TYPE_NONE
+                ENC_TYPE_NONE
 #endif
-            ) ? "open" : "secured";
+                ) ? "open" : "secured";
+        }
+
+        // Scan-Ergebnisse löschen um Speicher freizugeben
+        WiFi.scanDelete();
     }
 
     serializeJson(jsonDocument, buffer);
-    request->send(200, "application/json", buffer);
+
+    // Response mit CORS Header senden
+    AsyncWebServerResponse *response = request->beginResponse(200, "application/json", buffer);
+    response->addHeader("Access-Control-Allow-Origin", "*");
+    request->send(response);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -355,12 +398,18 @@ void handleWiFiScan(AsyncWebServerRequest *request) {
 void handleWiFiSave(AsyncWebServerRequest *request) {
     Serial.println("WiFi Save angefordert");
 
+    // CORS Headers für alle Responses
+    AsyncWebServerResponse *response;
+
     if (!request->hasParam("ssid", true) || !request->hasParam("password", true)) {
         jsonDocument.clear();
         jsonDocument["success"] = false;
         jsonDocument["message"] = "SSID und Passwort erforderlich";
         serializeJson(jsonDocument, buffer);
-        request->send(400, "application/json", buffer);
+
+        response = request->beginResponse(400, "application/json", buffer);
+        response->addHeader("Access-Control-Allow-Origin", "*");
+        request->send(response);
         return;
     }
 
@@ -372,8 +421,8 @@ void handleWiFiSave(AsyncWebServerRequest *request) {
     // Konfiguration speichern
     saveWiFiConfig(ssid, password);
 
-    // Versuche zu verbinden
-    bool connected = tryConnectWiFi(ssid.c_str(), password.c_str(), 15);
+    // Versuche zu verbinden (mit kürzerem Timeout für besseres Feedback)
+    bool connected = tryConnectWiFi(ssid.c_str(), password.c_str(), 10);
 
     jsonDocument.clear();
     jsonDocument["success"] = connected;
@@ -381,17 +430,21 @@ void handleWiFiSave(AsyncWebServerRequest *request) {
     if (connected) {
         jsonDocument["message"] = "Erfolgreich verbunden";
         jsonDocument["ip"] = WiFi.localIP().toString();
+        jsonDocument["ssid"] = WiFi.SSID();
         Serial.println("WiFi erfolgreich verbunden!");
     } else {
-        jsonDocument["message"] = "Verbindung fehlgeschlagen";
+        jsonDocument["message"] = "Verbindung fehlgeschlagen - Bitte Passwort prüfen";
         Serial.println("WiFi Verbindung fehlgeschlagen!");
     }
 
     serializeJson(jsonDocument, buffer);
-    request->send(200, "application/json", buffer);
+    response = request->beginResponse(200, "application/json", buffer);
+    response->addHeader("Access-Control-Allow-Origin", "*");
+    request->send(response);
 
     if (connected) {
-        // Neustart nach erfolgreicher Verbindung
+        // Neustart nach erfolgreicher Verbindung (nach 2 Sekunden)
+        Serial.println("Starte in 2 Sekunden neu...");
         delay(2000);
         ESP.restart();
     }
@@ -405,18 +458,30 @@ void handleWiFiStatus(AsyncWebServerRequest *request) {
     bool isConnected = (WiFi.status() == WL_CONNECTED);
 
     jsonDocument["connected"] = isConnected;
+    jsonDocument["mode"] = WiFi.getMode() == WIFI_AP ? "AP" : (WiFi.getMode() == WIFI_STA ? "STA" : "AP_STA");
 
     if (isConnected) {
         jsonDocument["ssid"] = WiFi.SSID();
         jsonDocument["ip"] = WiFi.localIP().toString();
         jsonDocument["rssi"] = WiFi.RSSI();
+        jsonDocument["channel"] = WiFi.channel();
     } else {
         jsonDocument["ssid"] = "";
         jsonDocument["ip"] = "";
+        jsonDocument["rssi"] = 0;
+    }
+
+    // AP Info hinzufügen wenn im AP-Modus
+    if (WiFi.getMode() == WIFI_AP || WiFi.getMode() == WIFI_AP_STA) {
+        jsonDocument["ap_ip"] = WiFi.softAPIP().toString();
+        jsonDocument["ap_ssid"] = "Rundenzaehler-Setup";
     }
 
     serializeJson(jsonDocument, buffer);
-    request->send(200, "application/json", buffer);
+
+    AsyncWebServerResponse *response = request->beginResponse(200, "application/json", buffer);
+    response->addHeader("Access-Control-Allow-Origin", "*");
+    request->send(response);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
