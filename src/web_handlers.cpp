@@ -115,20 +115,39 @@ void handleResetLanes(AsyncWebServerRequest *request) {
 void handleZielRunden(AsyncWebServerRequest *request) {
     Serial.println("Get handleZielRunden");
 
-    if (raceStatus.targetTime > 0) {
-        request->send(400, "text/plane", "laeuft");
-        return;
-    }
-    if (raceStatus.targetLaps > 0) {
-        request->send(400, "text/plane", "laeuft");
+    // Verhindere Modus-Wechsel während Rennen läuft
+    if (!raceStatus.paused) {
+        Serial.println("Modus-Wechsel nicht möglich - Rennen läuft!");
+        request->send(400, "text/plane", "Rennen läuft - erst stoppen!");
         return;
     }
 
-    raceStatus.targetLaps = 20;
+    // Verhindere Modus-Wechsel auch während Pause wenn bereits ein Modus aktiv ist
+    if (raceStatus.targetTime > 0 || raceStatus.targetLaps > 0) {
+        Serial.println("Modus-Wechsel nicht möglich - erst Stop-Button drücken!");
+        request->send(400, "text/plane", "Erst Stop-Button drücken!");
+        return;
+    }
+
+    // Lese Rundenanzahl aus Parameter (Standard: 20)
+    int runden = 20;
+    if (request->hasParam("runden")) {
+        runden = request->getParam("runden")->value().toInt();
+        // Validierung
+        if (runden < 1 || runden > 999) {
+            Serial.println("Ungültige Rundenanzahl: " + String(runden));
+            request->send(400, "text/plane", "Rundenanzahl muss zwischen 1 und 999 liegen!");
+            return;
+        }
+    }
+
+    // Modus-Wechsel nur nach vollständigem Reset (Training-Modus)
+    raceStatus.targetLaps = runden;
     raceStatus.targetTime = 0;
     raceStatus.startTime = 0;
     raceStatus.runTime = 0;
 
+    Serial.println("Modus gewechselt zu: " + String(runden) + " Runden");
     request->send(200, "text/plane", "play_circle");
 }
 
@@ -137,20 +156,39 @@ void handleZielRunden(AsyncWebServerRequest *request) {
 void handleZielMinuten(AsyncWebServerRequest *request) {
     Serial.println("Get handleZielMinuten");
 
-    if (raceStatus.targetTime > 0) {
-        request->send(400, "text/plane", "laeuft");
-        return;
-    }
-    if (raceStatus.targetLaps > 0) {
-        request->send(400, "text/plane", "laeuft");
+    // Verhindere Modus-Wechsel während Rennen läuft
+    if (!raceStatus.paused) {
+        Serial.println("Modus-Wechsel nicht möglich - Rennen läuft!");
+        request->send(400, "text/plane", "Rennen läuft - erst stoppen!");
         return;
     }
 
+    // Verhindere Modus-Wechsel auch während Pause wenn bereits ein Modus aktiv ist
+    if (raceStatus.targetTime > 0 || raceStatus.targetLaps > 0) {
+        Serial.println("Modus-Wechsel nicht möglich - erst Stop-Button drücken!");
+        request->send(400, "text/plane", "Erst Stop-Button drücken!");
+        return;
+    }
+
+    // Lese Minutenanzahl aus Parameter (Standard: 5)
+    int minuten = 5;
+    if (request->hasParam("minuten")) {
+        minuten = request->getParam("minuten")->value().toInt();
+        // Validierung
+        if (minuten < 1 || minuten > 999) {
+            Serial.println("Ungültige Minutenanzahl: " + String(minuten));
+            request->send(400, "text/plane", "Minutenanzahl muss zwischen 1 und 999 liegen!");
+            return;
+        }
+    }
+
+    // Modus-Wechsel nur nach vollständigem Reset (Training-Modus)
     raceStatus.targetLaps = 0;
-    raceStatus.targetTime = 5 * 60 * 1000; // 5 Minuten
+    raceStatus.targetTime = minuten * 60 * 1000; // Minuten zu Millisekunden
     raceStatus.startTime = 0;
     raceStatus.runTime = 0;
 
+    Serial.println("Modus gewechselt zu: " + String(minuten) + " Minuten");
     request->send(200, "text/plane", "play_circle");
 }
 
@@ -186,7 +224,12 @@ void handleGetData(AsyncWebServerRequest *request) {
 
     // Zeitrennen-Logik
     if (raceStatus.targetTime > 0) {
-        message = getTimeString(raceStatus.runTime);
+        // Berechne verbleibende Zeit (Countdown)
+        unsigned long remainingTime = 0;
+        if (raceStatus.runTime < raceStatus.targetTime) {
+            remainingTime = raceStatus.targetTime - raceStatus.runTime;
+        }
+        message = getTimeString(remainingTime); // Countdown statt Hochzählen
         modus = getTimeString(raceStatus.targetTime);
 
         if (raceStatus.runTime >= raceStatus.targetTime) {
@@ -225,6 +268,7 @@ void handleGetData(AsyncWebServerRequest *request) {
     JsonObject jsonLane1 = jsonDocument.createNestedObject("Lane_1");
     jsonLane1["modus"] = modus;
     jsonLane1["message"] = message;
+    jsonLane1["paused"] = raceStatus.paused;
     jsonLane1["raceFinished"] = raceStatus.raceFinished;
     jsonLane1["newFastestLap"] = lane1.newFastestLap;
     jsonLane1["fahrer"] = lane1.driverName;

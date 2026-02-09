@@ -28,8 +28,26 @@ const char MAIN_PAGE[] PROGMEM = R"=="==(
 <!DOCTYPE html>
 <html>
 <HEAD>
-    <title>Rundenzaehler
-    </title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Rundenzaehler</title>
+
+    <!-- iOS/iPad Vollbild/Standalone Modus -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Rundenzähler">
+
+    <!-- Chrome/Android Vollbild -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#000000">
+
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiUnVuZGVuesOkaGxlciIsInNob3J0X25hbWUiOiJSdW5kZW56w6RobGVyIiwic3RhcnRfdXJsIjoiLyIsImRpc3BsYXkiOiJmdWxsc2NyZWVuIiwiYmFja2dyb3VuZF9jb2xvciI6IiMwMDAwMDAiLCJ0aGVtZV9jb2xvciI6IiNmZjAwMDAiLCJpY29ucyI6W3sic3JjIjoiL2Zhdmljb24uc3ZnIiwic2l6ZXMiOiJhbnkiLCJ0eXBlIjoiaW1hZ2Uvc3ZnK3htbCJ9XX0=">
+
+    <!-- Icons -->
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/favicon.svg">
+
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <link rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
@@ -37,10 +55,25 @@ const char MAIN_PAGE[] PROGMEM = R"=="==(
 
 <STYLE>
 
+/* Vollbild-Modus Optimierungen für iOS/iPad */
+html {
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
 body {
     background-color: #000000;
     margin: 0px 0px;
     padding: 0px 0px;
+    /* Safe Area für Notch/Ränder im Vollbildmodus */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    min-height: 100vh;
+    min-height: -webkit-fill-available;
 }
 
 .html{
@@ -227,23 +260,19 @@ i.md60px { font-size: 60px; }
 <TR><TD><div class="headcard">
 
 <TABLE>
-  <col style="width:48%">
-  <col style="width:2%">
-  <col style="width:2%">
-  <col style="width:46%">
-  <col style="width:2%">
+  <col style="width:40%">
+  <col style="width:10%">
+  <col style="width:10%">
+  <col style="width:40%">
 <TR>
 <TH><span id="modus"></span></TH>
-<TH><button class="material-button" onclick="togglePlayPause()">
-            <i class="material-symbols-outlined md60px" id="MODUS">play_circle</i>
+<TH class="td-center"><button class="material-button" onclick="togglePlayPause()">
+            <i class="material-symbols-outlined md60px" id="playPauseIcon" style="color: #00ff00;">play_circle</i>
     </button></TH>
-<TH><button class="material-button" onclick="resetLanes()">
-            <i class="material-symbols-outlined md60px" id="MODUS">stop_circle</i>
+<TH class="td-center"><button class="material-button" onclick="resetLanes()">
+            <i class="material-symbols-outlined md60px" id="stopIcon" style="color: #ff0000;">stop_circle</i>
     </button></TH>
 <TH class="td-right"><span id="message"></span></TH>
-<TH><button class="material-button" onclick="window.location.href='/wifi/config'" title="WiFi Konfiguration">
-            <i class="material-symbols-outlined md60px">wifi</i>
-    </button></TH>
 </TR>
 </TABLE>
 </TD></TR>
@@ -348,28 +377,36 @@ i.md60px { font-size: 60px; }
   <i class="material-symbols-outlined md50px">face</i>
   <i>&nbsp</i>
 Fahrer1</button> </div>
-<div class="float_links"> <button class="button" onclick="toggleZielminuten()">
-  <i class="material-symbols-outlined md50px" id="MODUS1">alarm</i>
+<div class="float_links"> <button class="button" id="minutenBtn">
+  <i class="material-symbols-outlined md50px" id="modusIconMinuten">alarm</i>
   <i>&nbsp</i>
 5 Minuten</button> </div>
-<div class="float_links"> <button class="button" onclick="toggleZielrunden()">
-  <i class="material-symbols-outlined md50px" id="MODUS2">update</i>
+<div class="float_links"> <button class="button" id="rundenBtn">
+  <i class="material-symbols-outlined md50px" id="modusIconRunden">update</i>
   <i>&nbsp</i>
 20 Runden</button> </div>
 <div class="float_links"> <button class="button" onclick="resetLanes()">
-  <i class="material-symbols-outlined md50px" id="MODUS2">speed</i>
+  <i class="material-symbols-outlined md50px">speed</i>
   <i>&nbsp</i>
 Schnellste Runde</button> </div>
 <div class="float_links"> <button class="button" onclick="updateBild2()">
-  <i class="material-symbols-outlined md50px" id="MODUS3">all_inclusive</i>
+  <i class="material-symbols-outlined md50px" id="modusIconTraining">all_inclusive</i>
   <i>&nbsp</i>
 Training</button> </div>
 <div class="float_links"> <button class="button" id="fahrer2Btn">
   <i class="material-symbols-outlined md50px">face</i>
   <i>&nbsp</i>
 Fahrer2</button> </div>
+<div class="float_links"> <button class="button" id="audioStatusBtn" onclick="toggleAudio()" title="Audio aktivieren/deaktivieren">
+  <i class="material-symbols-outlined md50px" id="audioIcon" style="color: #ff0000;">volume_off</i>
+  <i>&nbsp</i>
+Audio</button> </div>
+<div class="float_links"> <button class="button" onclick="window.location.href='/wifi/config'" title="WiFi Konfiguration">
+  <i class="material-symbols-outlined md50px" id="wifiIcon" style="color: #ff0000;">wifi</i>
+  <i>&nbsp</i>
+WiFi</button> </div>
 
-<!-- The Modal -->
+<!-- The Modal - Fahrer 1 -->
 <div id="myModalFahrer1" class="modal">
   <div class="modal-content">
     <span class="close">&times;</span>
@@ -379,7 +416,7 @@ Fahrer2</button> </div>
   </div>
 </div>
 
-<!-- The Modal -->
+<!-- The Modal - Fahrer 2 -->
 <div id="myModalFahrer2" class="modal">
   <div class="modal-content">
     <span class="close">&times;</span>
@@ -389,16 +426,113 @@ Fahrer2</button> </div>
   </div>
 </div>
 
+<!-- The Modal - Rundenzahl -->
+<div id="myModalRunden" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <label for="inputRunden">Anzahl Runden:</label>
+    <input id=inputRunden type="number" min="1" max="999" value="20"></input>
+    <button id="setRundenBtn" class="button" onclick="setRunden">Speichern</button>
+  </div>
+</div>
+
+<!-- The Modal - Minuten -->
+<div id="myModalMinuten" class="modal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <label for="inputMinuten">Anzahl Minuten:</label>
+    <input id=inputMinuten type="number" min="1" max="999" value="5"></input>
+    <button id="setMinutenBtn" class="button" onclick="setMinuten">Speichern</button>
+  </div>
+</div>
+
 </BODY>
 
 <SCRIPT>
 
 var lastRaceFinishedState = false;
 
-// Glocken-Sound erzeugen
-function playBell() {
+// =========================================================================
+// iOS/iPad Audio-Unterstützung - AudioContext muss durch User-Touch aktiviert werden
+// =========================================================================
+
+var audioContext = null;
+var audioInitialized = false;
+
+// AudioContext initialisieren (iOS-kompatibel)
+function initAudioContext() {
+  if (!audioContext) {
+    try {
+      audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      console.log("AudioContext erstellt");
+    } catch(e) {
+      console.error("AudioContext nicht unterstützt:", e);
+      return false;
+    }
+  }
+
+  // iOS: AudioContext entsperren durch User-Interaktion
+  if (audioContext.state === 'suspended') {
+    console.log("AudioContext ist suspended, versuche zu entsperren...");
+    audioContext.resume().then(() => {
+      console.log("AudioContext entsperrt!");
+      audioInitialized = true;
+      // Stummer Ton zum Aktivieren
+      playSilentSound();
+    }).catch(e => {
+      console.error("AudioContext entsperren fehlgeschlagen:", e);
+    });
+  } else {
+    audioInitialized = true;
+  }
+
+  return true;
+}
+
+// Stummer Ton zum Aktivieren des AudioContext (iOS Workaround)
+function playSilentSound() {
+  if (!audioContext) return;
+
   try {
-    var audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    var oscillator = audioContext.createOscillator();
+    var gainNode = audioContext.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    gainNode.gain.value = 0.001; // Fast stumm
+    oscillator.frequency.value = 440;
+
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.01);
+  } catch(e) {
+    console.log("Silent sound fehlgeschlagen:", e);
+  }
+}
+
+// Glocken-Sound erzeugen (iOS-kompatibel)
+function playBell() {
+  // AudioContext initialisieren falls noch nicht geschehen
+  if (!audioContext) {
+    initAudioContext();
+  }
+
+  // iOS: Resume falls suspended
+  if (audioContext && audioContext.state === 'suspended') {
+    audioContext.resume().then(() => {
+      playBellInternal();
+    });
+  } else {
+    playBellInternal();
+  }
+}
+
+function playBellInternal() {
+  try {
+    if (!audioContext) {
+      console.log("AudioContext nicht verfügbar");
+      return;
+    }
 
     // Erste Glocke
     playBellTone(audioContext, 800, 0, 0.3);
@@ -407,9 +541,13 @@ function playBell() {
     // Dritte Glocke
     playBellTone(audioContext, 1200, 0.6, 0.5);
 
-    console.log("Glocke erklingt - Rennen beendet!");
+    console.log("🔔 Glocke erklingt - Rennen beendet!");
+
+    // Visuelles Feedback falls Sound nicht hörbar
+    showSoundNotification("🔔 Rennen beendet!");
   } catch(e) {
-    console.log("Audio nicht unterstützt:", e);
+    console.error("Audio-Fehler:", e);
+    showSoundNotification("🔔 Rennen beendet!");
   }
 }
 
@@ -423,17 +561,36 @@ function playBellTone(context, frequency, startTime, duration) {
   oscillator.frequency.value = frequency;
   oscillator.type = 'sine';
 
-  gainNode.gain.setValueAtTime(0.3, context.currentTime + startTime);
+  gainNode.gain.setValueAtTime(0.4, context.currentTime + startTime);
   gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + startTime + duration);
 
   oscillator.start(context.currentTime + startTime);
   oscillator.stop(context.currentTime + startTime + duration);
 }
 
-// Fanfare-Sound für neue schnellste Runde
+// Fanfare-Sound für neue schnellste Runde (iOS-kompatibel)
 function playFastestLapSound() {
+  // AudioContext initialisieren falls noch nicht geschehen
+  if (!audioContext) {
+    initAudioContext();
+  }
+
+  // iOS: Resume falls suspended
+  if (audioContext && audioContext.state === 'suspended') {
+    audioContext.resume().then(() => {
+      playFastestLapSoundInternal();
+    });
+  } else {
+    playFastestLapSoundInternal();
+  }
+}
+
+function playFastestLapSoundInternal() {
   try {
-    var audioContext = new (window.AudioContext || window.webkitAudioContext)();
+    if (!audioContext) {
+      console.log("AudioContext nicht verfügbar");
+      return;
+    }
 
     // Aufsteigende Fanfare mit mehr Tönen
     playFanfareTone(audioContext, 523, 0, 0.15);      // C
@@ -441,9 +598,13 @@ function playFastestLapSound() {
     playFanfareTone(audioContext, 784, 0.3, 0.15);    // G
     playFanfareTone(audioContext, 1047, 0.45, 0.4);   // C (höher) - länger
 
-    console.log("Neue schnellste Runde!");
+    console.log("🎺 Neue schnellste Runde!");
+
+    // Visuelles Feedback
+    showSoundNotification("🎺 Neue Bestzeit!");
   } catch(e) {
-    console.log("Audio nicht unterstützt:", e);
+    console.error("Audio-Fehler:", e);
+    showSoundNotification("🎺 Neue Bestzeit!");
   }
 }
 
@@ -457,20 +618,105 @@ function playFanfareTone(context, frequency, startTime, duration) {
   oscillator.frequency.value = frequency;
   oscillator.type = 'triangle';  // Weicherer Klang
 
-  gainNode.gain.setValueAtTime(0.2, context.currentTime + startTime);
+  gainNode.gain.setValueAtTime(0.3, context.currentTime + startTime);
   gainNode.gain.exponentialRampToValueAtTime(0.01, context.currentTime + startTime + duration);
 
   oscillator.start(context.currentTime + startTime);
   oscillator.stop(context.currentTime + startTime + duration);
 }
 
+// Visuelles Feedback wenn Sound nicht hörbar (z.B. iOS stumm)
+function showSoundNotification(message) {
+  // Nutze bestehendes message Element
+  var messageEl = document.getElementById("message");
+  if (messageEl) {
+    var oldText = messageEl.innerHTML;
+    messageEl.innerHTML = message;
+    messageEl.style.color = "#00ff00";
+    messageEl.style.fontWeight = "bold";
+
+    setTimeout(() => {
+      messageEl.innerHTML = oldText;
+      messageEl.style.color = "";
+      messageEl.style.fontWeight = "";
+    }, 2000);
+  }
+}
+
+// Audio beim ersten Touch aktivieren (iOS Workaround)
+document.addEventListener('touchstart', function() {
+  if (!audioInitialized) {
+    console.log("Touch erkannt - initialisiere Audio...");
+    initAudioContext();
+    updateAudioStatusIcon();
+  }
+}, { once: true });
+
+// Audio auch bei erstem Click aktivieren (Desktop/iPad mit Maus)
+document.addEventListener('click', function() {
+  if (!audioInitialized) {
+    console.log("Click erkannt - initialisiere Audio...");
+    initAudioContext();
+    updateAudioStatusIcon();
+  }
+}, { once: true });
+
+// Audio-Status-Icon aktualisieren
+function updateAudioStatusIcon() {
+  var icon = document.getElementById("audioIcon");
+  if (!icon) return;
+
+  if (audioContext && audioContext.state === 'running' && audioInitialized) {
+    icon.textContent = "volume_up";
+    icon.style.color = "#00ff00";
+    icon.title = "Audio aktiv";
+  } else {
+    icon.textContent = "volume_off";
+    icon.style.color = "#ff0000";
+    icon.title = "Audio inaktiv - Tippen zum Aktivieren";
+  }
+}
+
+// Audio manuell aktivieren/deaktivieren
+function toggleAudio() {
+  if (!audioContext) {
+    initAudioContext();
+  } else if (audioContext.state === 'suspended') {
+    audioContext.resume().then(() => {
+      console.log("Audio aktiviert!");
+      audioInitialized = true;
+      updateAudioStatusIcon();
+      // Test-Sound abspielen
+      playBellTone(audioContext, 800, 0, 0.2);
+    });
+  } else if (audioContext.state === 'running') {
+    audioContext.suspend().then(() => {
+      console.log("Audio deaktiviert!");
+      updateAudioStatusIcon();
+    });
+  }
+
+  updateAudioStatusIcon();
+}
+
+// Audio-Status beim Laden prüfen
+window.addEventListener('load', function() {
+  updateAudioStatusIcon();
+});
+
+// =========================================================================
+
 // Get the modal
 var modalFahrer1 = document.getElementById("myModalFahrer1");
 var modalFahrer2 = document.getElementById("myModalFahrer2");
+var modalRunden = document.getElementById("myModalRunden");
+var modalMinuten = document.getElementById("myModalMinuten");
 
 // Get the button that opens the modal
 var btn1 = document.getElementById("fahrer1Btn");
 var btn2 = document.getElementById("fahrer2Btn");
+var btnRunden = document.getElementById("rundenBtn");
+var btnMinuten = document.getElementById("minutenBtn");
 
 btn1.onclick = function() {
   modalFahrer1.style.display = "block";
@@ -482,6 +728,18 @@ btn2.onclick = function() {
   document.getElementById("inputFahrer2").focus();
 }
 
+btnRunden.onclick = function() {
+  modalRunden.style.display = "block";
+  document.getElementById("inputRunden").focus();
+  document.getElementById("inputRunden").select();
+}
+
+btnMinuten.onclick = function() {
+  modalMinuten.style.display = "block";
+  document.getElementById("inputMinuten").focus();
+  document.getElementById("inputMinuten").select();
+}
+
 window.onclick = function(event) {
   if (event.target == modalFahrer1) {
     modalFahrer1.style.display = "none";
@@ -489,10 +747,18 @@ window.onclick = function(event) {
   if (event.target == modalFahrer2) {
     modalFahrer2.style.display = "none";
   }
+  if (event.target == modalRunden) {
+    modalRunden.style.display = "none";
+  }
+  if (event.target == modalMinuten) {
+    modalMinuten.style.display = "none";
+  }
 }
 
 var btnSaveFahrer1 = document.getElementById("setNameFahrer1Btn");
 var btnSaveFahrer2 = document.getElementById("setNameFahrer2Btn");
+var btnSaveRunden = document.getElementById("setRundenBtn");
+var btnSaveMinuten = document.getElementById("setMinutenBtn");
 
 btnSaveFahrer1.onclick = function() {
    document.getElementById("fahrer_1").innerHTML = document.getElementById("inputFahrer1").value;
@@ -503,6 +769,14 @@ btnSaveFahrer2.onclick = function() {
    document.getElementById("fahrer_2").innerHTML = document.getElementById("inputFahrer2").value;
    setFahrer();
    modalFahrer2.style.display = "none";
+}
+btnSaveRunden.onclick = function() {
+   toggleZielrunden();
+   modalRunden.style.display = "none";
+}
+btnSaveMinuten.onclick = function() {
+   toggleZielminuten();
+   modalMinuten.style.display = "none";
 }
 
 function setFahrer() {
@@ -524,7 +798,12 @@ function togglePlayPause() {
   var xhttp = new XMLHttpRequest();
   xhttp.onreadystatechange = function() {
     if (this.readyState == 4 && this.status == 200) {
-      document.getElementById("MODUS").innerHTML = this.responseText;
+      var playPauseIcon = document.getElementById("playPauseIcon");
+      if (playPauseIcon) {
+        playPauseIcon.innerHTML = this.responseText;
+        // Play/Pause bleibt immer grün
+        playPauseIcon.style.color = "#00ff00";
+      }
     }
   };
   xhttp.open("GET", "playpause", true);
@@ -535,7 +814,17 @@ function resetLanes() {
   var xhttp = new XMLHttpRequest();
   xhttp.onreadystatechange = function() {
     if (this.readyState == 4 && this.status == 200) {
-      document.getElementById("MODUS").innerHTML = this.responseText;
+      var playPauseIcon = document.getElementById("playPauseIcon");
+      if (playPauseIcon) {
+        playPauseIcon.innerHTML = this.responseText;
+        // Play/Pause bleibt immer grün
+        playPauseIcon.style.color = "#00ff00";
+      }
+      // Nach Reset ist nicht pausiert, Stop wird rot
+      var stopIcon = document.getElementById("stopIcon");
+      if (stopIcon) {
+        stopIcon.style.color = "#ff0000";
+      }
     }
   };
   xhttp.open("GET", "reset", true);
@@ -543,20 +832,44 @@ function resetLanes() {
 }
 
 function toggleZielrunden() {
+  const runden = document.getElementById("inputRunden").value;
+
+  // Validierung
+  if (!runden || runden < 1 || runden > 999) {
+    alert("Bitte Rundenanzahl zwischen 1 und 999 eingeben!");
+    return;
+  }
+
   var xhttp = new XMLHttpRequest();
   xhttp.onreadystatechange = function() {
-    if (this.readyState == 4 && this.status == 200) {}
+    if (this.readyState == 4 && this.status == 200) {
+      console.log("Rundenziel gesetzt: " + runden);
+    } else if (this.readyState == 4 && this.status == 400) {
+      alert(this.responseText); // Zeige Fehlermeldung (z.B. "Erst Stop-Button drücken!")
+    }
   };
-  xhttp.open("GET", "zielrunden", true);
+  xhttp.open("GET", "zielrunden?runden=" + runden, true);
   xhttp.send();
 }
 
 function toggleZielminuten() {
+  const minuten = document.getElementById("inputMinuten").value;
+
+  // Validierung
+  if (!minuten || minuten < 1 || minuten > 999) {
+    alert("Bitte Minutenanzahl zwischen 1 und 999 eingeben!");
+    return;
+  }
+
   var xhttp = new XMLHttpRequest();
   xhttp.onreadystatechange = function() {
-    if (this.readyState == 4 && this.status == 200) {}
+    if (this.readyState == 4 && this.status == 200) {
+      console.log("Zeitziel gesetzt: " + minuten + " Minuten");
+    } else if (this.readyState == 4 && this.status == 400) {
+      alert(this.responseText); // Zeige Fehlermeldung
+    }
   };
-  xhttp.open("GET", "zielminuten", true);
+  xhttp.open("GET", "zielminuten?minuten=" + minuten, true);
   xhttp.send();
 }
 
@@ -572,6 +885,12 @@ function updateData() {
 
       document.getElementById("modus").innerHTML = data.Lane_1.modus;
       document.getElementById("message").innerHTML = data.Lane_1.message;
+
+      // Modus-Indikatoren in Fußleiste aktualisieren
+      updateModusIndicators(data.Lane_1.modus);
+
+      // Play/Pause und Stop Button Status aktualisieren
+      updatePlayStopButtons(data.Lane_1.paused);
 
       // Prüfe ob Rennen gerade beendet wurde
       if (data.Lane_1.raceFinished && !lastRaceFinishedState) {
@@ -641,6 +960,8 @@ document.addEventListener("keypress", function(event) {
     event.preventDefault();
     document.getElementById("setNameFahrer1Btn").click();
     document.getElementById("setNameFahrer2Btn").click();
+    document.getElementById("setRundenBtn").click();
+    document.getElementById("setMinutenBtn").click();
   }
   if (event.key === "Escape") {
     resetLanes();
@@ -649,6 +970,124 @@ document.addEventListener("keypress", function(event) {
     togglePlayPause();
   }
 });
+
+// =========================================================================
+// Play/Pause und Stop Button Status-Überwachung
+// =========================================================================
+
+function updatePlayStopButtons(isPaused) {
+  var playPauseIcon = document.getElementById("playPauseIcon");
+  var stopIcon = document.getElementById("stopIcon");
+
+  // Play/Pause Button ist IMMER grün
+  if (playPauseIcon) {
+    playPauseIcon.style.color = "#00ff00";
+  }
+
+  // Stop Button:
+  // - Grün wenn Rennen LÄUFT (paused = false)
+  // - Rot wenn Rennen PAUSIERT ist (paused = true)
+  if (stopIcon) {
+    if (isPaused) {
+      stopIcon.style.color = "#ff0000"; // Rot = pausiert/gestoppt
+    } else {
+      stopIcon.style.color = "#00ff00"; // Grün = läuft
+    }
+  }
+}
+
+// =========================================================================
+// Modus-Indikator-Überwachung
+// =========================================================================
+
+function updateModusIndicators(modusText) {
+  // Alle Modus-Icons zurücksetzen auf rot
+  var modusIconMinuten = document.getElementById("modusIconMinuten");
+  var modusIconRunden = document.getElementById("modusIconRunden");
+  var modusIconTraining = document.getElementById("modusIconTraining");
+
+  if (modusIconMinuten) modusIconMinuten.style.color = "#ff0000";
+  if (modusIconRunden) modusIconRunden.style.color = "#ff0000";
+  if (modusIconTraining) modusIconTraining.style.color = "#ff0000";
+
+  // Prüfe welcher Modus aktiv ist und färbe entsprechendes Icon grün
+  if (!modusText) {
+    // Kein Modus-Text → Training als Fallback grün
+    if (modusIconTraining) modusIconTraining.style.color = "#00ff00";
+    return;
+  }
+
+  var modusLower = modusText.toLowerCase();
+
+  // Prüfe auf Zeitformat (mm:ss oder m:ss) - das ist der Zeitrennen-Modus
+  var timePattern = /^\d{1,2}:\d{2}/;
+  if (timePattern.test(modusText)) {
+    // Zeit-Modus (5 Minuten) - erkannt durch Zeitformat wie "05:00" oder "5:00"
+    if (modusIconMinuten) {
+      modusIconMinuten.style.color = "#00ff00";
+    }
+  } else if (modusLower.includes("minuten") || modusLower.includes("min")) {
+    // Zeit-Modus (alternative Erkennung über Text)
+    if (modusIconMinuten) {
+      modusIconMinuten.style.color = "#00ff00";
+    }
+  } else if (modusLower.includes("runden") || modusLower.includes("runde")) {
+    // Runden-Modus (20 Runden)
+    if (modusIconRunden) {
+      modusIconRunden.style.color = "#00ff00";
+    }
+  } else if (modusLower.includes("training") || modusLower.includes("train")) {
+    // Training-Modus (explizit)
+    if (modusIconTraining) {
+      modusIconTraining.style.color = "#00ff00";
+    }
+  } else {
+    // Kein spezifischer Modus erkannt → Training als Standard/Fallback
+    if (modusIconTraining) {
+      modusIconTraining.style.color = "#00ff00";
+    }
+  }
+}
+
+// =========================================================================
+// WiFi-Status-Überwachung
+// =========================================================================
+
+function updateWiFiStatus() {
+  var xhttp = new XMLHttpRequest();
+  xhttp.onreadystatechange = function() {
+    if (this.readyState == 4 && this.status == 200) {
+      try {
+        var data = JSON.parse(this.responseText);
+        var wifiIcon = document.getElementById("wifiIcon");
+
+        if (wifiIcon) {
+          if (data.connected) {
+            // Verbunden - grün
+            wifiIcon.style.color = "#00ff00";
+            wifiIcon.title = "WiFi verbunden: " + data.ssid;
+          } else {
+            // Nicht verbunden - rot
+            wifiIcon.style.color = "#ff0000";
+            wifiIcon.title = "WiFi nicht verbunden - Klick zum Konfigurieren";
+          }
+        }
+      } catch(e) {
+        console.log("WiFi-Status Fehler:", e);
+      }
+    }
+  };
+  xhttp.open("GET", "/wifi/status", true);
+  xhttp.send();
+}
+
+// WiFi-Status beim Laden prüfen
+window.addEventListener('load', function() {
+  updateWiFiStatus();
+});
+
+// WiFi-Status alle 30 Sekunden aktualisieren
+setInterval(updateWiFiStatus, 30000);
 
 </SCRIPT>
 </html>
@@ -663,8 +1102,18 @@ const char WIFI_CONFIG_PAGE[] PROGMEM = R"=="==(
 <html lang="de">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>WiFi Konfiguration - Rundenzähler</title>
+
+    <!-- iOS/iPad Vollbild/Standalone Modus -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="WiFi Setup">
+
+    <!-- Chrome/Android Vollbild -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#667eea">
+
     <style>
         * {
             margin: 0;
