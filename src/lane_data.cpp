@@ -23,6 +23,7 @@ void LaneData::reset() {
     averageLap = 0;
     previousTime = 0;
     newFastestLap = false;
+    newLapRecorded = false;
 }
 
 void LaneData::recordLap(unsigned long currentTime) {
@@ -50,6 +51,9 @@ void LaneData::recordLap(unsigned long currentTime) {
     totalTime += lapTime;
     lapCount++;
     averageLap = totalTime / lapCount;
+
+    // Flag setzen dass eine neue Runde gemessen wurde
+    newLapRecorded = true;
 
     // Prüfe ob neue schnellste Runde
     if (fastestLap == 0 || fastestLap > lapTime) {
@@ -139,36 +143,88 @@ static volatile unsigned long lastTriggerLane1 = 0;
 static volatile unsigned long lastTriggerLane2 = 0;
 static const unsigned long DEBOUNCE_TIME_MS = 1000;  // 1 Sekunde Entprellzeit
 
-IRAM_ATTR void ZeitMessung_1() {
-    if (raceStatus.paused) return;
+// Letzte Durchfahrt pro Lane - unabhängig vom Rennstatus, für ESP-NOW Rundenzeit
+static volatile unsigned long lastPassLane1 = 0;
+static volatile unsigned long lastPassLane2 = 0;
 
+// Rundenzeit immer messen und per ESP-NOW senden - egal in welchem Modus (Pause, Training, Rennen)
+static inline void IRAM_ATTR broadcastRawLap(byte lane, volatile unsigned long &lastPass, unsigned long currentTime) {
+    if (lastPass > 0 && currentTime - lastPass >= MIN_RUNDEN_ZEIT) {
+        broadcastEspNowData(lane, currentTime - lastPass);
+    }
+    lastPass = currentTime;
+}
+
+IRAM_ATTR void ZeitMessung_1() {
     unsigned long currentTime = millis();
 
     // Entprellung: Ignoriere Impulse innerhalb von 1 Sekunde
     if (currentTime - lastTriggerLane1 < DEBOUNCE_TIME_MS) return;
     lastTriggerLane1 = currentTime;
 
+    broadcastRawLap(1, lastPassLane1, currentTime);
+
+    // Rennauswertung nur wenn das Rennen läuft
+    if (raceStatus.paused) return;
+
     lane1.recordLap(currentTime);
 
-    // Impuls per ESP-NOW an andere Controller broadcasten - sende die Rundenzeit
-    if (lane1.laps[0] > 0) {  // Nur senden wenn eine Rundenzeit vorhanden ist
-        broadcastEspNowData(1, lane1.laps[0]);
+    // Rückstandsberechnung
+    if (lane1.lapCount > lane2.lapCount) {
+        // Lane 1 liegt vorne - setze neuen Startzeitpunkt für Rückstandsmessung
+        // Lane 1 hat keinen Rückstand
+        lane1.lapParts[0] = 0;
+        lane1.lapParts[1] = 0;
+    } else {
+        // Lane 1 liegt zurück oder hat ausgeglichen - berechne Rückstand
+        unsigned long oldGap = lane1.lapParts[0];
+        unsigned long newGap = (unsigned long)abs((long)(currentTime - lane2.previousTime));
+        lane1.lapParts[0] = newGap;
+
+        // Delta berechnen (Veränderung des Rückstands)
+        if (oldGap > 0) {
+            lane1.lapParts[1] = (unsigned long)abs((long)(newGap - oldGap));
+        }
+
+        // Lane 2 hat keinen Rückstand (sie liegt vorne oder ist gleichauf)
+        lane2.lapParts[0] = 0;
+        lane2.lapParts[1] = 0;
     }
 }
 
 IRAM_ATTR void ZeitMessung_2() {
-    if (raceStatus.paused) return;
-
     unsigned long currentTime = millis();
 
     // Entprellung: Ignoriere Impulse innerhalb von 1 Sekunde
     if (currentTime - lastTriggerLane2 < DEBOUNCE_TIME_MS) return;
     lastTriggerLane2 = currentTime;
 
+    broadcastRawLap(2, lastPassLane2, currentTime);
+
+    // Rennauswertung nur wenn das Rennen läuft
+    if (raceStatus.paused) return;
+
     lane2.recordLap(currentTime);
 
-    // Impuls per ESP-NOW an andere Controller broadcasten - sende die Rundenzeit
-    if (lane2.laps[0] > 0) {  // Nur senden wenn eine Rundenzeit vorhanden ist
-        broadcastEspNowData(2, lane2.laps[0]);
+    // Rückstandsberechnung
+    if (lane2.lapCount > lane1.lapCount) {
+        // Lane 2 liegt vorne - setze neuen Startzeitpunkt für Rückstandsmessung
+        // Lane 2 hat keinen Rückstand
+        lane2.lapParts[0] = 0;
+        lane2.lapParts[1] = 0;
+    } else {
+        // Lane 2 liegt zurück oder hat ausgeglichen - berechne Rückstand
+        unsigned long oldGap = lane2.lapParts[0];
+        unsigned long newGap = (unsigned long)abs((long)(currentTime - lane1.previousTime));
+        lane2.lapParts[0] = newGap;
+
+        // Delta berechnen (Veränderung des Rückstands)
+        if (oldGap > 0) {
+            lane2.lapParts[1] = (unsigned long)abs((long)(newGap - oldGap));
+        }
+
+        // Lane 1 hat keinen Rückstand (sie liegt vorne oder ist gleichauf)
+        lane1.lapParts[0] = 0;
+        lane1.lapParts[1] = 0;
     }
 }

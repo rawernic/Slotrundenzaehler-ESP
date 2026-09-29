@@ -7,14 +7,13 @@ DataPackage receivedData;
 SendPackage sendData;
 JsonPackage jsonPackage;
 
-// Broadcast Queue
+// Broadcast Queue - ein Eintrag pro Lane, damit sich gleichzeitige Durchfahrten nicht überschreiben
 struct BroadcastQueue {
-    byte lane;
-    unsigned long time;
-    bool pending;
+    volatile unsigned long time;
+    volatile bool pending;
     int attempts;
     unsigned long lastAttempt;
-} broadcastQueue;
+} broadcastQueue[2];
 
 //////////////////////////////////////////////////////////////////////////////////////////
 
@@ -62,10 +61,13 @@ void initEspNow() {
 #endif
 
     Serial.println("ESP-NOW erfolgreich initialisiert");
+    Serial.printf("ESP-NOW WiFi Kanal: %d\n", WiFi.channel());
 
     // Broadcast Queue initialisieren
-    broadcastQueue.pending = false;
-    broadcastQueue.attempts = 0;
+    for (auto &q : broadcastQueue) {
+        q.pending = false;
+        q.attempts = 0;
+    }
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -90,39 +92,41 @@ void sendEspNowData(byte lane, unsigned long time) {
 
 //////////////////////////////////////////////////////////////////////////////////////////
 
-void broadcastEspNowData(byte lane, unsigned long time) {
-    // In Queue einreihen für 3-faches Senden
-    broadcastQueue.lane = lane;
-    broadcastQueue.time = time;
-    broadcastQueue.pending = true;
-    broadcastQueue.attempts = 0;
-    broadcastQueue.lastAttempt = 0;
+// Wird aus der ISR aufgerufen - daher kein Serial-Output hier
+void IRAM_ATTR broadcastEspNowData(byte lane, unsigned long time) {
+    if (lane < 1 || lane > 2) return;
 
-    Serial.printf("Broadcast in Queue: Lane %d, Zeit %lu ms\n", lane, time);
+    // In Queue einreihen für 3-faches Senden
+    BroadcastQueue &q = broadcastQueue[lane - 1];
+    q.time = time;
+    q.attempts = 0;
+    q.lastAttempt = 0;
+    q.pending = true;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
 
 void processPendingBroadcast() {
-    if (!broadcastQueue.pending) return;
-
     unsigned long now = millis();
 
-    // Warte 100ms zwischen Versuchen
-    if (broadcastQueue.attempts > 0 && (now - broadcastQueue.lastAttempt) < 100) {
-        return;
-    }
+    for (byte i = 0; i < 2; i++) {
+        BroadcastQueue &q = broadcastQueue[i];
+        if (!q.pending) continue;
 
-    if (broadcastQueue.attempts < 3) {
-        sendEspNowData(broadcastQueue.lane, broadcastQueue.time);
-        broadcastQueue.attempts++;
-        broadcastQueue.lastAttempt = now;
+        // Warte 100ms zwischen Versuchen
+        if (q.attempts > 0 && (now - q.lastAttempt) < 100) continue;
 
-        Serial.printf("Broadcast Versuch %d/3\n", broadcastQueue.attempts);
-    } else {
-        // Nach 3 Versuchen ist der Broadcast abgeschlossen
-        broadcastQueue.pending = false;
-        Serial.println("Broadcast abgeschlossen");
+        if (q.attempts < 3) {
+            sendEspNowData(i + 1, q.time);
+            q.attempts++;
+            q.lastAttempt = now;
+
+            Serial.printf("Broadcast Lane %d Versuch %d/3\n", i + 1, q.attempts);
+        } else {
+            // Nach 3 Versuchen ist der Broadcast abgeschlossen
+            q.pending = false;
+            Serial.printf("Broadcast Lane %d abgeschlossen\n", i + 1);
+        }
     }
 }
 

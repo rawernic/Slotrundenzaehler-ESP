@@ -1,5 +1,6 @@
 #include "web_handlers.h"
 #include "html_content.h"
+#include "bg_image.h"
 #include "lane_data.h"
 #include "config.h"
 #include <ArduinoJson.h>
@@ -271,6 +272,7 @@ void handleGetData(AsyncWebServerRequest *request) {
     jsonLane1["paused"] = raceStatus.paused;
     jsonLane1["raceFinished"] = raceStatus.raceFinished;
     jsonLane1["newFastestLap"] = lane1.newFastestLap;
+    jsonLane1["newLapRecorded"] = lane1.newLapRecorded;
     jsonLane1["fahrer"] = lane1.driverName;
     jsonLane1["lap_count"] = lane1.lapCount;
     jsonLane1["total_time"] = getTimeString(lane1.totalTime);
@@ -282,6 +284,10 @@ void handleGetData(AsyncWebServerRequest *request) {
     jsonLane1["lap_part_1"] = getSecString(lane1.lapParts[1]);
     jsonLane1["lap_part_2"] = getSecString(lane1.lapParts[2]);
 
+    // Rundendifferenz für Rückstandsanzeige
+    int lapGap1 = lane2.lapCount - lane1.lapCount;
+    jsonLane1["lap_gap"] = (lapGap1 > 0) ? lapGap1 : 0;
+
     for (int i = 0; i < 15; i++) {
         jsonLane1["lap" + String(i)] = getSecString(lane1.laps[i]);
     }
@@ -289,6 +295,7 @@ void handleGetData(AsyncWebServerRequest *request) {
     // Lane 2 Daten
     JsonObject jsonLane2 = jsonDocument.createNestedObject("Lane_2");
     jsonLane2["newFastestLap"] = lane2.newFastestLap;
+    jsonLane2["newLapRecorded"] = lane2.newLapRecorded;
     jsonLane2["fahrer"] = lane2.driverName;
     jsonLane2["lap_count"] = lane2.lapCount;
     jsonLane2["total_time"] = getTimeString(lane2.totalTime);
@@ -300,6 +307,10 @@ void handleGetData(AsyncWebServerRequest *request) {
     jsonLane2["lap_part_1"] = getSecString(lane2.lapParts[1]);
     jsonLane2["lap_part_2"] = getSecString(lane2.lapParts[2]);
 
+    // Rundendifferenz für Rückstandsanzeige
+    int lapGap2 = lane1.lapCount - lane2.lapCount;
+    jsonLane2["lap_gap"] = (lapGap2 > 0) ? lapGap2 : 0;
+
     for (int i = 0; i < 15; i++) {
         jsonLane2["lap" + String(i)] = getSecString(lane2.laps[i]);
     }
@@ -310,6 +321,8 @@ void handleGetData(AsyncWebServerRequest *request) {
     // Flags zurücksetzen nach dem Senden
     lane1.newFastestLap = false;
     lane2.newFastestLap = false;
+    lane1.newLapRecorded = false;
+    lane2.newLapRecorded = false;
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -355,6 +368,15 @@ void handleSwaggerUI(AsyncWebServerRequest *request) {
 
 void handleFavicon(AsyncWebServerRequest *request) {
     request->send_P(200, "image/svg+xml", FAVICON_SVG);
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////
+
+void handleBackground(AsyncWebServerRequest *request) {
+    AsyncWebServerResponse *response = request->beginResponse_P(200, "image/jpeg", BG_IMAGE_JPG, BG_IMAGE_JPG_LEN);
+    // Browser soll das Bild cachen - bei neuem Bild die Version (?v=) im CSS erhöhen
+    response->addHeader("Cache-Control", "public, max-age=31536000");
+    request->send(response);
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
@@ -535,6 +557,7 @@ bool tryConnectWiFi(const char* ssid, const char* password, int timeout_s) {
 
     WiFi.disconnect();
     delay(100);
+    WiFi.setAutoReconnect(true);
     WiFi.begin(ssid, password);
 
     int attempts = 0;
@@ -555,6 +578,10 @@ bool tryConnectWiFi(const char* ssid, const char* password, int timeout_s) {
         return true;
     } else {
         Serial.println("WiFi Verbindung fehlgeschlagen!");
+        // Hintergrund-Verbindungsversuche stoppen - sonst wechselt der STA ständig den
+        // Kanal (Scan) und ESP-NOW Pakete gehen verloren
+        WiFi.setAutoReconnect(false);
+        WiFi.disconnect();
         return false;
     }
 }
@@ -563,6 +590,11 @@ bool tryConnectWiFi(const char* ssid, const char* password, int timeout_s) {
 
 void startConfigPortal() {
     Serial.println("Starte Config Portal...");
+
+    // Keine Hintergrund-Verbindungsversuche im Setup-Portal, damit der Kanal
+    // für ESP-NOW fest bleibt
+    WiFi.setAutoReconnect(false);
+    WiFi.disconnect();
 
     // AP-Modus starten
     WiFi.mode(WIFI_AP_STA);
@@ -582,6 +614,7 @@ void initWebServer() {
     server.on("/", handleRoot);
     server.on("/favicon.svg", handleFavicon);
     server.on("/favicon.ico", handleFavicon);  // Fallback für Browser, die .ico erwarten
+    server.on("/bg.jpg", handleBackground);
     server.on("/data", handleGetData);
     server.on("/led", handleLed);
     server.on("/reset", handleResetLanes);

@@ -39,7 +39,7 @@ extern JsonPackage jsonPackage;
 // Funktionen
 void initEspNow();
 void sendEspNowData(byte lane, unsigned long time);
-void broadcastEspNowData(byte lane, unsigned long time);
+void IRAM_ATTR broadcastEspNowData(byte lane, unsigned long time);
 void processPendingBroadcast();
 
 // Callback Funktionen (Signaturen unterscheiden sich zwischen ESP8266 und ESP32)

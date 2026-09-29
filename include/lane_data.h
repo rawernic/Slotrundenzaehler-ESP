@@ -18,6 +18,7 @@ struct LaneData {
     unsigned long previousTime = 0;
     String driverName = "Fahrer";
     volatile bool newFastestLap = false;
+    volatile bool newLapRecorded = false;
 
     void reset();
     void recordLap(unsigned long currentTime);

@@ -76,6 +76,29 @@ body {
     min-height: -webkit-fill-available;
 }
 
+/* Graustufen-Hintergrundbild mit dunkler Überlagerung für gute Lesbarkeit.
+   Eigenes fixiertes Element statt background-attachment: fixed (funktioniert auf iOS nicht) */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    z-index: -1;
+    background-image: linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)), url("/bg.jpg?v=2");
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+}
+
+.bildnachweis {
+    position: fixed;
+    right: 6px;
+    bottom: calc(4px + env(safe-area-inset-bottom));
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    pointer-events: none;
+}
+
 .html{
     width = 100%;
     margin: 0px 0px;
@@ -84,7 +107,7 @@ body {
 .card{
      min-width: 500px;
      min-height: 400px;
-     background: #000000;
+     background: rgba(0,0,0,0.5);
      border: 3px solid #ff0000;
      box-sizing: border-box;
      font-family: Arial, Helvetica, sans-serif;
@@ -98,7 +121,7 @@ body {
 
 .headcard{
     width = 100%;
-     background: #000000;
+     background: rgba(0,0,0,0.5);
      border: 3px solid #ff0000;
      box-sizing: border-box;
      font-family: Arial, Helvetica, sans-serif;
@@ -125,7 +148,7 @@ td {
 }
 th {
   font-size: 50px;
-  background: #000000;
+  background: transparent;
 }
 tr {
   width: 100%
@@ -159,7 +182,7 @@ input{
 .button {
   border-radius: 12px;
   font-size: 36px;
-  background-color: #000000;
+  background-color: rgba(0,0,0,0.6);
   border: 2px solid #ff0000;
      box-sizing: border-box;
      font-family: Arial, Helvetica, sans-serif;
@@ -176,7 +199,7 @@ input{
 .material-button {
   vertical-align:middle;
   border: 0px solid transparent;
-  background-color: #000000;
+  background-color: transparent;
   color: white;
   text-align: center;
   text-decoration: none;
@@ -191,7 +214,7 @@ input{
   'wght' 600,
   'GRAD' 200,
   'opsz' 48;
-  background-color: #000000;
+  background-color: transparent;
   color: #ff0000;
 }
 
@@ -250,6 +273,10 @@ i.md60px { font-size: 60px; }
 .lap-history {
   color: #ff0000;
 }
+
+.leading-lane {
+  background-color: #00aa00 !important;
+}
 </STYLE>
 
 <BODY>
@@ -284,7 +311,7 @@ i.md60px { font-size: 60px; }
   <col style="width:20%">
   <col style="width:60%">
   <col style="width:20%">
-<TR><TH class="td-left"><span id="lane1_lap_count">0</span></TH>
+<TR id="lane1_header_row"><TH class="td-left"><span id="lane1_lap_count">0</span></TH>
     <TH class="td-center"><span id="fahrer_1"></span></TH>
     <TH class="td-right"><span id="lane1_last_lap">0.000</span></TH></TR>
 <TR><TD class="nbsp">&nbsp</TD></TR>
@@ -331,7 +358,7 @@ i.md60px { font-size: 60px; }
   <col style="width:20%">
   <col style="width:60%">
   <col style="width:20%">
-<TR><TH class="td-left"><span id="lane2_lap_count">0</span></TH>
+<TR id="lane2_header_row"><TH class="td-left"><span id="lane2_lap_count">0</span></TH>
     <TH class="td-center"><span id="fahrer_2"></span></TH>
     <TH class="td-right"><span id="lane2_last_lap">0.000</span></TH></TR>
 <TR><TD class="nbsp">&nbsp</TD></TR>
@@ -445,6 +472,8 @@ WiFi</button> </div>
     <button id="setMinutenBtn" class="button" onclick="setMinuten">Speichern</button>
   </div>
 </div>
+
+<div class="bildnachweis">Foto: Tony Harrison, CC BY-SA 2.0, via Wikimedia Commons</div>
 
 </BODY>
 
@@ -699,6 +728,66 @@ function toggleAudio() {
   updateAudioStatusIcon();
 }
 
+// =========================================================================
+// Lane Header Highlighting - grüne Zeile bei neuer Runde
+// =========================================================================
+
+function highlightLaneHeader(rowId) {
+  var row = document.getElementById(rowId);
+  if (!row) return;
+
+  // Speichere ursprüngliche Farbe
+  var cells = row.getElementsByTagName('TH');
+  var originalColors = [];
+
+  for (var i = 0; i < cells.length; i++) {
+    originalColors[i] = cells[i].style.backgroundColor || '';
+    cells[i].style.backgroundColor = '#00ff00';
+    cells[i].style.transition = 'background-color 0.3s';
+  }
+
+  // Nach 1 Sekunde zurück zur ursprünglichen Farbe
+  setTimeout(function() {
+    for (var i = 0; i < cells.length; i++) {
+      cells[i].style.backgroundColor = originalColors[i];
+    }
+  }, 1000);
+}
+
+// =========================================================================
+// Führende Lane grün anzeigen
+// =========================================================================
+
+function updateLeadingLane(lane1LapCount, lane2LapCount) {
+  var lane1Row = document.getElementById('lane1_header_row');
+  var lane2Row = document.getElementById('lane2_header_row');
+
+  if (!lane1Row || !lane2Row) return;
+
+  var lane1Cells = lane1Row.getElementsByTagName('TH');
+  var lane2Cells = lane2Row.getElementsByTagName('TH');
+
+  // Entferne zuerst die leading-lane Klasse von beiden
+  for (var i = 0; i < lane1Cells.length; i++) {
+    lane1Cells[i].classList.remove('leading-lane');
+  }
+  for (var i = 0; i < lane2Cells.length; i++) {
+    lane2Cells[i].classList.remove('leading-lane');
+  }
+
+  // Füge die Klasse nur der führenden Lane hinzu
+  if (lane1LapCount > lane2LapCount) {
+    for (var i = 0; i < lane1Cells.length; i++) {
+      lane1Cells[i].classList.add('leading-lane');
+    }
+  } else if (lane2LapCount > lane1LapCount) {
+    for (var i = 0; i < lane2Cells.length; i++) {
+      lane2Cells[i].classList.add('leading-lane');
+    }
+  }
+  // Wenn beide gleich sind, bleibt alles normal
+}
+
 // Audio-Status beim Laden prüfen
 window.addEventListener('load', function() {
   updateAudioStatusIcon();
@@ -905,8 +994,19 @@ function updateData() {
         playFastestLapSound();
       }
 
+      // Prüfe ob neue Runde gemessen wurde - färbe Zeile grün
+      if (data.Lane_1.newLapRecorded) {
+        highlightLaneHeader('lane1_header_row');
+      }
+      if (data.Lane_2.newLapRecorded) {
+        highlightLaneHeader('lane2_header_row');
+      }
+
       document.getElementById("fahrer_1").innerHTML = data.Lane_1.fahrer;
       document.getElementById("fahrer_2").innerHTML = data.Lane_2.fahrer;
+
+      // Führende Lane grün anzeigen
+      updateLeadingLane(data.Lane_1.lap_count, data.Lane_2.lap_count);
 
       document.getElementById("lane1_lap_count").innerHTML = data.Lane_1.lap_count;
       document.getElementById("lane1_total_time").innerHTML = data.Lane_1.total_time;
@@ -914,7 +1014,14 @@ function updateData() {
       document.getElementById("lane1_last_lap").innerHTML = data.Lane_1.last_lap;
       document.getElementById("lane1_average_lap").innerHTML = data.Lane_1.average_lap;
 
-      document.getElementById("lane1_lap_part_0").innerHTML = data.Lane_1.lap_part_0;
+      // Rückstandsanzeige mit Rundendifferenz
+      var lapGap1 = data.Lane_1.lap_gap;
+      if (lapGap1 > 1) {
+        var lapsText1 = (lapGap1 - 1) == 1 ? "Runde" : "Runden";
+        document.getElementById("lane1_lap_part_0").innerHTML = "(" + (lapGap1 - 1) + " " + lapsText1 + ") + " + data.Lane_1.lap_part_0;
+      } else {
+        document.getElementById("lane1_lap_part_0").innerHTML = data.Lane_1.lap_part_0;
+      }
       document.getElementById("lane1_lap_part_1").innerHTML = data.Lane_1.lap_part_1;
       document.getElementById("lane1_lap_part_2").innerHTML = data.Lane_1.lap_part_2;
 
@@ -928,7 +1035,14 @@ function updateData() {
       document.getElementById("lane2_last_lap").innerHTML = data.Lane_2.last_lap;
       document.getElementById("lane2_average_lap").innerHTML = data.Lane_2.average_lap;
 
-      document.getElementById("lane2_lap_part_0").innerHTML = data.Lane_2.lap_part_0;
+      // Rückstandsanzeige mit Rundendifferenz
+      var lapGap2 = data.Lane_2.lap_gap;
+      if (lapGap2 > 1) {
+        var lapsText = (lapGap2 - 1) == 1 ? "Runde" : "Runden";
+        document.getElementById("lane2_lap_part_0").innerHTML = "(" + (lapGap2 - 1) + " " + lapsText + ") + " + data.Lane_2.lap_part_0;
+      } else {
+        document.getElementById("lane2_lap_part_0").innerHTML = data.Lane_2.lap_part_0;
+      }
       document.getElementById("lane2_lap_part_1").innerHTML = data.Lane_2.lap_part_1;
       document.getElementById("lane2_lap_part_2").innerHTML = data.Lane_2.lap_part_2;
 
