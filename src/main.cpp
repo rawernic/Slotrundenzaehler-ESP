@@ -52,6 +52,6 @@ void setup() {
 //////////////////////////////////////////////////////////////////////////////////////////
 
 void loop() {
-    // Pending ESP-NOW Broadcasts verarbeiten (3x mit 100ms Abstand)
+    // Pending ESP-NOW Broadcasts verarbeiten (jede Runde 6x, gestaffelt ueber 0,9 s)
     processPendingBroadcast();
 }

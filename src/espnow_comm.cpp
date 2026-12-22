@@ -7,13 +7,27 @@ DataPackage receivedData;
 SendPackage sendData;
 JsonPackage jsonPackage;
 
-// Broadcast Queue - ein Eintrag pro Lane, damit sich gleichzeitige Durchfahrten nicht überschreiben
+// Broadcast Queue - ein Eintrag pro Lane, damit sich gleichzeitige Durchfahrten nicht ueberschreiben.
+// Broadcasts werden nicht bestaetigt und nicht wiederholt. Beim Empfaenger
+// (ESP32 mit BLE) teilen sich WLAN und BLE die Antenne, einzelne Pakete gehen
+// dort verloren, wenn gerade BLE funkt. Deshalb jede Runde mehrfach senden,
+// gestaffelt ueber knapp eine Sekunde, damit nicht alle Kopien in dieselbe
+// BLE-Phase fallen. Die letzte Kopie muss vor der naechsten Durchfahrt
+// derselben Spur raus sein (Entprellung 1 s, MIN_RUNDEN_ZEIT).
+static const unsigned long SEND_OFFSETS_MS[] = {0, 50, 150, 300, 550, 900};
+static const int SEND_COUNT = sizeof(SEND_OFFSETS_MS) / sizeof(SEND_OFFSETS_MS[0]);
+
 struct BroadcastQueue {
     volatile unsigned long time;
+    volatile unsigned long queuedAt;  // millis() der Durchfahrt
+    volatile uint32_t seq;
     volatile bool pending;
     int attempts;
-    unsigned long lastAttempt;
+    int failed;                       // esp_now_send() lieferte einen Fehler
 } broadcastQueue[2];
+
+// Laufende Rundennummer je Spur (wird nur in der ISR hochgezaehlt)
+static volatile uint32_t laneSeq[2] = {0, 0};
 
 //////////////////////////////////////////////////////////////////////////////////////////
 
@@ -67,15 +81,17 @@ void initEspNow() {
     for (auto &q : broadcastQueue) {
         q.pending = false;
         q.attempts = 0;
+        q.failed = 0;
     }
 }
 
 //////////////////////////////////////////////////////////////////////////////////////////
 
-void sendEspNowData(byte lane, unsigned long time) {
+void sendEspNowData(byte lane, unsigned long time, uint32_t seq) {
     strcpy(sendData.sensorType, "master");
     sendData.lane_nr = lane;
     sendData.time_ms = time;
+    sendData.seq = seq;
 
 #ifdef ESP32
     esp_err_t result = esp_now_send(broadcastAddress, (uint8_t *)&sendData, sizeof(sendData));
@@ -83,10 +99,10 @@ void sendEspNowData(byte lane, unsigned long time) {
     int result = esp_now_send(broadcastAddress, (uint8_t *)&sendData, sizeof(sendData));
 #endif
 
-    if (result == 0) {
-        Serial.printf("ESP-NOW Daten gesendet: Lane %d, Zeit %lu ms\n", lane, time);
-    } else {
-        Serial.printf("ESP-NOW Senden fehlgeschlagen: %d\n", result);
+    if (result != 0) {
+        Serial.printf("ESP-NOW Senden fehlgeschlagen: Lane %d, Runde %lu, Fehler %d\n",
+                      lane, (unsigned long)seq, (int)result);
+        broadcastQueue[lane - 1].failed++;
     }
 }
 
@@ -96,11 +112,14 @@ void sendEspNowData(byte lane, unsigned long time) {
 void IRAM_ATTR broadcastEspNowData(byte lane, unsigned long time) {
     if (lane < 1 || lane > 2) return;
 
-    // In Queue einreihen für 3-faches Senden
+    // In Queue einreihen fuer mehrfaches Senden (siehe SEND_OFFSETS_MS)
     BroadcastQueue &q = broadcastQueue[lane - 1];
+    q.pending = false;   // waehrend des Umschreibens nicht senden
     q.time = time;
+    q.seq = ++laneSeq[lane - 1];
+    q.queuedAt = millis();
     q.attempts = 0;
-    q.lastAttempt = 0;
+    q.failed = 0;
     q.pending = true;
 }
 
@@ -113,20 +132,19 @@ void processPendingBroadcast() {
         BroadcastQueue &q = broadcastQueue[i];
         if (!q.pending) continue;
 
-        // Warte 100ms zwischen Versuchen
-        if (q.attempts > 0 && (now - q.lastAttempt) < 100) continue;
-
-        if (q.attempts < 3) {
-            sendEspNowData(i + 1, q.time);
-            q.attempts++;
-            q.lastAttempt = now;
-
-            Serial.printf("Broadcast Lane %d Versuch %d/3\n", i + 1, q.attempts);
-        } else {
-            // Nach 3 Versuchen ist der Broadcast abgeschlossen
+        if (q.attempts >= SEND_COUNT) {
             q.pending = false;
-            Serial.printf("Broadcast Lane %d abgeschlossen\n", i + 1);
+            Serial.printf("ESP-NOW Lane %d Runde %lu (%lu ms): %d/%d gesendet\n",
+                          i + 1, (unsigned long)q.seq, q.time,
+                          SEND_COUNT - q.failed, SEND_COUNT);
+            continue;
         }
+
+        // Naechste Kopie erst zu ihrem Zeitpunkt nach der Durchfahrt
+        if (now - q.queuedAt < SEND_OFFSETS_MS[q.attempts]) continue;
+
+        sendEspNowData(i + 1, q.time, q.seq);
+        q.attempts++;
     }
 }
 
@@ -135,12 +153,22 @@ void processPendingBroadcast() {
 //////////////////////////////////////////////////////////////////////////////////////////
 
 #ifdef ESP32
-void OnDataSent(const uint8_t *mac_addr, esp_now_send_status_t status) {
-    Serial.print("ESP-NOW Send Status: ");
-    Serial.println(status == ESP_NOW_SEND_SUCCESS ? "Success" : "Fail");
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 5, 0)
+void OnDataSent(const wifi_tx_info_t *, esp_now_send_status_t status) {
+#else
+void OnDataSent(const uint8_t *, esp_now_send_status_t status) {
+#endif
+    // Bei Broadcasts gibt es keine Bestaetigung - "Success" heisst nur
+    // "ausgesendet". Daher nur Fehler melden.
+    if (status != ESP_NOW_SEND_SUCCESS) Serial.println("ESP-NOW Send Status: Fail");
 }
 
+#if ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0)
+void OnDataRecvFromSatellite(const esp_now_recv_info_t *info, const uint8_t *incomingData, int len) {
+    const uint8_t *mac_addr = info->src_addr;
+#else
 void OnDataRecvFromSatellite(const uint8_t *mac_addr, const uint8_t *incomingData, int len) {
+#endif
     memcpy(&receivedData, incomingData, sizeof(receivedData));
     memcpy(receivedFrom, mac_addr, 6);
 
@@ -157,8 +185,8 @@ void OnDataRecvFromSatellite(const uint8_t *mac_addr, const uint8_t *incomingDat
 
 #else
 void OnDataSent(uint8_t *mac_addr, uint8_t sendStatus) {
-    Serial.print("ESP-NOW Send Status: ");
-    Serial.println(sendStatus == 0 ? "Success" : "Fail");
+    // Bei Broadcasts gibt es keine Bestaetigung - nur Fehler melden.
+    if (sendStatus != 0) Serial.println("ESP-NOW Send Status: Fail");
 }
 
 void OnDataRecvFromSatellite(uint8_t *mac_addr, uint8_t *incomingData, uint8_t len) {
