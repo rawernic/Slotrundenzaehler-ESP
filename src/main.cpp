@@ -54,4 +54,7 @@ void setup() {
 void loop() {
     // Pending ESP-NOW Broadcasts verarbeiten (jede Runde 6x, gestaffelt ueber 0,9 s)
     processPendingBroadcast();
+
+    // Verworfene Stoerimpulse der Lichtschranken melden
+    reportSensorStats();
 }

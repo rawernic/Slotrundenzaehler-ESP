@@ -44,6 +44,9 @@ extern LaneData lane1;
 extern LaneData lane2;
 extern RaceStatus raceStatus;
 
+// Meldet verworfene Stoerimpulse der Lichtschranken auf Serial (im Loop aufrufen)
+void reportSensorStats();
+
 // Hilfsfunktionen
 String getTimeString(unsigned long millis_);
 String getSecString(unsigned long millis_);

@@ -38,8 +38,8 @@ void LaneData::recordLap(unsigned long currentTime) {
     previousTime = currentTime;
 
     // Rundenzeiten verschieben
-    for (int k = MAX_LAPS - 1; k >= 0; k--) {
-        laps[k + 1] = laps[k];
+    for (int k = MAX_LAPS - 1; k > 0; k--) {
+        laps[k] = laps[k - 1];
     }
     laps[0] = lapTime;
 
@@ -147,6 +147,30 @@ static const unsigned long DEBOUNCE_TIME_MS = 1000;  // 1 Sekunde Entprellzeit
 static volatile unsigned long lastPassLane1 = 0;
 static volatile unsigned long lastPassLane2 = 0;
 
+// Stoerimpuls-Filter: Nach der steigenden Flanke muss der Eingang mindestens
+// GLITCH_CHECK_US lang HIGH bleiben. Kurze Spitzen (Uebersprechen von der
+// anderen Sensorleitung beim Durchfahren, Stoerungen von Motor oder WLAN-
+// Sendeburst) sind nur wenige Mikrosekunden lang und loesten bisher eine
+// Phantom-Runde aus. Eine echte Durchfahrt haelt den Pegel deutlich laenger.
+// Prellt eine echte Flanke, loest die naechste Flanke den Interrupt erneut aus.
+// Schleifschlitten ca. 1,5 cm, hoechstens ca. 10 km/h (2,8 m/s) -> der Strahl
+// ist mindestens ca. 5 ms unterbrochen; 1 ms laesst also reichlich Reserve.
+static const unsigned long GLITCH_CHECK_US = 1000;
+
+// Verworfene Stoerimpulse und fast gleichzeitige Ausloesungen beider Spuren
+// (zur Diagnose, Ausgabe in reportSensorStats() im Loop)
+static volatile uint32_t glitchCount[2] = {0, 0};
+static volatile uint32_t nearSimultaneous = 0;
+static const unsigned long NEAR_SIMULTANEOUS_MS = 30;
+
+static bool IRAM_ATTR pulseIsStable(uint8_t pin) {
+    const unsigned long start = micros();
+    while (micros() - start < GLITCH_CHECK_US) {
+        if (digitalRead(pin) == LOW) return false;
+    }
+    return true;
+}
+
 // Rundenzeit immer messen und per ESP-NOW senden - egal in welchem Modus (Pause, Training, Rennen)
 static inline void IRAM_ATTR broadcastRawLap(byte lane, volatile unsigned long &lastPass, unsigned long currentTime) {
     if (lastPass > 0 && currentTime - lastPass >= MIN_RUNDEN_ZEIT) {
@@ -160,6 +184,15 @@ IRAM_ATTR void ZeitMessung_1() {
 
     // Entprellung: Ignoriere Impulse innerhalb von 1 Sekunde
     if (currentTime - lastTriggerLane1 < DEBOUNCE_TIME_MS) return;
+
+    // Stoerimpuls? Dann weder zaehlen noch die Entprellzeit starten
+    if (!pulseIsStable(SENSOR_1_PIN)) {
+        glitchCount[0]++;
+        return;
+    }
+    if (lastTriggerLane2 > 0 && currentTime - lastTriggerLane2 < NEAR_SIMULTANEOUS_MS) {
+        nearSimultaneous++;
+    }
     lastTriggerLane1 = currentTime;
 
     broadcastRawLap(1, lastPassLane1, currentTime);
@@ -197,6 +230,15 @@ IRAM_ATTR void ZeitMessung_2() {
 
     // Entprellung: Ignoriere Impulse innerhalb von 1 Sekunde
     if (currentTime - lastTriggerLane2 < DEBOUNCE_TIME_MS) return;
+
+    // Stoerimpuls? Dann weder zaehlen noch die Entprellzeit starten
+    if (!pulseIsStable(SENSOR_2_PIN)) {
+        glitchCount[1]++;
+        return;
+    }
+    if (lastTriggerLane1 > 0 && currentTime - lastTriggerLane1 < NEAR_SIMULTANEOUS_MS) {
+        nearSimultaneous++;
+    }
     lastTriggerLane2 = currentTime;
 
     broadcastRawLap(2, lastPassLane2, currentTime);
@@ -226,5 +268,29 @@ IRAM_ATTR void ZeitMessung_2() {
         // Lane 1 hat keinen Rückstand (sie liegt vorne oder ist gleichauf)
         lane1.lapParts[0] = 0;
         lane1.lapParts[1] = 0;
+    }
+}
+
+//////////////////////////////////////////////////////////////////////////////////////////
+// Diagnose der Lichtschranken (aus dem Loop aufrufen)
+//////////////////////////////////////////////////////////////////////////////////////////
+
+void reportSensorStats() {
+    static uint32_t lastGlitch[2] = {0, 0};
+    static uint32_t lastNear = 0;
+
+    for (int i = 0; i < 2; i++) {
+        const uint32_t n = glitchCount[i];
+        if (n != lastGlitch[i]) {
+            Serial.printf("Lane %d: Stoerimpuls verworfen (gesamt %lu)\n", i + 1, (unsigned long)n);
+            lastGlitch[i] = n;
+        }
+    }
+    const uint32_t near = nearSimultaneous;
+    if (near != lastNear) {
+        // Echt moeglich (Kopf-an-Kopf), gehaeuft aber ein Hinweis auf Uebersprechen
+        Serial.printf("Beide Spuren innerhalb %lu ms ausgeloest (gesamt %lu)\n",
+                      NEAR_SIMULTANEOUS_MS, (unsigned long)near);
+        lastNear = near;
     }
 }
