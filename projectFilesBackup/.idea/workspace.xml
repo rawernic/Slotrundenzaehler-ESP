@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="CMakeReloadState">
+    <option name="reloaded" value="true" />
+  </component>
+  <component name="CMakeRunConfigurationManager">
+    <generated>
+      <config projectName="SlotRundenzaehler ESP" targetName="Debug" />
+      <config projectName="SlotRundenzaehler ESP" targetName="Z_DUMMY_TARGET" />
+      <config projectName="SlotRundenzaehler ESP" targetName="Production" />
+    </generated>
+  </component>
+  <component name="CMakeSettings">
+    <configurations>
+      <configuration PROFILE_NAME="esp12e" ENABLED="true" CONFIG_NAME="esp12e" />
+    </configurations>
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="656a5ef5-043c-442c-845e-3b107a4a8a24" name="Changes" comment="Initial">
+      <change beforePath="$PROJECT_DIR$/.idea/serialmonitor_settings.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/serialmonitor_settings.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/.github/scripts/install-arduino-core-esp32.sh" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/.github/scripts/install-arduino-core-esp32.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/.github/scripts/install-arduino-core-esp8266.sh" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/.github/scripts/install-arduino-core-esp8266.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/.github/scripts/install-arduino-ide.sh" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/.github/scripts/install-arduino-ide.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/.github/scripts/install-platformio.sh" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/.github/scripts/install-platformio.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/.github/scripts/on-push.sh" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/.github/scripts/on-push.sh" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/.github/stale.yml" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/.github/stale.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/.github/workflows/push.yml" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/.github/workflows/push.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/.travis.yml" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/.travis.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/CMakeLists.txt" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/CMakeLists.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/_config.yml" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/_config.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/component.mk" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/component.mk" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/CaptivePortal/CaptivePortal.ino" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/CaptivePortal/CaptivePortal.ino" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/ESP_AsyncFSBrowser/ESP_AsyncFSBrowser.ino" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/ESP_AsyncFSBrowser/ESP_AsyncFSBrowser.ino" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/ESP_AsyncFSBrowser/data/.exclude.files" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/ESP_AsyncFSBrowser/data/.exclude.files" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/ESP_AsyncFSBrowser/data/ace.js.gz" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/ESP_AsyncFSBrowser/data/ace.js.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/ESP_AsyncFSBrowser/data/ext-searchbox.js.gz" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/ESP_AsyncFSBrowser/data/ext-searchbox.js.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/ESP_AsyncFSBrowser/data/favicon.ico" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/ESP_AsyncFSBrowser/data/favicon.ico" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/ESP_AsyncFSBrowser/data/index.htm" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/ESP_AsyncFSBrowser/data/index.htm" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/ESP_AsyncFSBrowser/data/mode-css.js.gz" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/ESP_AsyncFSBrowser/data/mode-css.js.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/ESP_AsyncFSBrowser/data/mode-html.js.gz" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/ESP_AsyncFSBrowser/data/mode-html.js.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/ESP_AsyncFSBrowser/data/mode-javascript.js.gz" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/ESP_AsyncFSBrowser/data/mode-javascript.js.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/ESP_AsyncFSBrowser/data/worker-html.js.gz" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/ESP_AsyncFSBrowser/data/worker-html.js.gz" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/regex_patterns/.test.build_flags" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/regex_patterns/.test.build_flags" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/regex_patterns/regex_patterns.ino" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/regex_patterns/regex_patterns.ino" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/examples/simple_server/simple_server.ino" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/examples/simple_server/simple_server.ino" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/keywords.txt" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/keywords.txt" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/library.json" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/library.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/library.properties" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/library.properties" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/AsyncEventSource.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/AsyncEventSource.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/AsyncEventSource.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/AsyncEventSource.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/AsyncJson.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/AsyncJson.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/AsyncWebSocket.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/AsyncWebSocket.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/AsyncWebSocket.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/AsyncWebSocket.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/AsyncWebSynchronization.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/AsyncWebSynchronization.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/ESPAsyncWebServer.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/ESPAsyncWebServer.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/SPIFFSEditor.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/SPIFFSEditor.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/SPIFFSEditor.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/SPIFFSEditor.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/StringArray.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/StringArray.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/WebAuthentication.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/WebAuthentication.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/WebAuthentication.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/WebAuthentication.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/WebHandlerImpl.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/WebHandlerImpl.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/WebHandlers.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/WebHandlers.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/WebRequest.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/WebRequest.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/WebResponseImpl.h" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/WebResponseImpl.h" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/WebResponses.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/WebResponses.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/WebServer.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/WebServer.cpp" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/lib/ESPAsyncWebServer/src/edit.htm" beforeDir="false" afterPath="$PROJECT_DIR$/lib/ESP8266AsyncWebServer/src/edit.htm" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/platformio.ini" beforeDir="false" afterPath="$PROJECT_DIR$/platformio.ini" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/main.cpp" beforeDir="false" afterPath="$PROJECT_DIR$/src/main.cpp" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="ClangdSettings">
+    <option name="formatViaClangd" value="false" />
+  </component>
+  <component name="ExecutionTargetManager" SELECTED_TARGET="CMakeBuildProfile:esp12e" />
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProjectApplicationVersion">
+    <option name="ide" value="CLion" />
+    <option name="majorVersion" value="2022" />
+    <option name="minorVersion" value="1.3" />
+  </component>
+  <component name="ProjectId" id="2CZyOcOVObBd6pt3QY0KbKSFJzg" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;RunOnceActivity.OpenProjectViewOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;WebServerToolWindowFactoryState&quot;: &quot;false&quot;,
+    &quot;cf.first.check.clang-format&quot;: &quot;false&quot;,
+    &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/Users/ralf/CLionProjects/SlotRundenzaehler ESP/lib&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;preferences.pluginManager&quot;
+  }
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/lib" />
+      <recent name="$PROJECT_DIR$/lib/ArduinoJson/src" />
+    </key>
+  </component>
+  <component name="RunManager" selected="CMake Application.Z_DUMMY_TARGET">
+    <configuration name="Z_DUMMY_TARGET" type="CMakeRunConfiguration" factoryName="Application" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="SlotRundenzaehler ESP" TARGET_NAME="Z_DUMMY_TARGET" CONFIG_NAME="esp12e" RUN_TARGET_PROJECT_NAME="SlotRundenzaehler ESP" RUN_TARGET_NAME="Z_DUMMY_TARGET">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="PlatformIO Debug" type="platformio" factoryName="PlatformIO Debug" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="SlotRundenzaehler ESP" TARGET_NAME="Debug" CONFIG_NAME="esp12e" RUN_TARGET_PROJECT_NAME="SlotRundenzaehler ESP" RUN_TARGET_NAME="Debug">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="PlatformIO Upload" type="platformio" factoryName="PlatformIO Upload" REDIRECT_INPUT="false" ELEVATE="false" USE_EXTERNAL_CONSOLE="false" PASS_PARENT_ENVS_2="true" PROJECT_NAME="SlotRundenzaehler ESP" TARGET_NAME="Production" CONFIG_NAME="esp12e" RUN_TARGET_PROJECT_NAME="SlotRundenzaehler ESP" RUN_TARGET_NAME="Production">
+      <method v="2">
+        <option name="com.jetbrains.cidr.execution.CidrBuildBeforeRunTaskProvider$BuildBeforeRunTask" enabled="true" />
+      </method>
+    </configuration>
+    <list>
+      <item itemvalue="CMake Application.Z_DUMMY_TARGET" />
+      <item itemvalue="PlatformIO.PlatformIO Debug" />
+      <item itemvalue="PlatformIO.PlatformIO Upload" />
+    </list>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="656a5ef5-043c-442c-845e-3b107a4a8a24" name="Changes" comment="" />
+      <created>1659024370617</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1659024370617</updated>
+      <workItem from="1659024371883" duration="1004000" />
+      <workItem from="1659025723862" duration="587000" />
+      <workItem from="1659026317928" duration="1254000" />
+      <workItem from="1659027618531" duration="2692000" />
+      <workItem from="1659032017934" duration="41645000" />
+      <workItem from="1660322699064" duration="8352000" />
+      <workItem from="1662201148894" duration="2111000" />
+      <workItem from="1663337424919" duration="3012000" />
+      <workItem from="1666359111900" duration="230000" />
+      <workItem from="1673176374441" duration="28423000" />
+      <workItem from="1676807802042" duration="7279000" />
+      <workItem from="1705226184107" duration="5947000" />
+      <workItem from="1707036361766" duration="479000" />
+      <workItem from="1707055168613" duration="314000" />
+      <workItem from="1707077439959" duration="298000" />
+      <workItem from="1707078418845" duration="193000" />
+      <workItem from="1708197786249" duration="234000" />
+      <workItem from="1708260060747" duration="199000" />
+      <workItem from="1708377178546" duration="625000" />
+      <workItem from="1708636010642" duration="1406000" />
+      <workItem from="1712124369240" duration="487000" />
+      <workItem from="1712125154990" duration="15000" />
+      <workItem from="1712819539606" duration="598000" />
+      <workItem from="1716125451576" duration="505000" />
+      <workItem from="1716125996903" duration="598000" />
+    </task>
+    <task id="LOCAL-00001" summary="Initial">
+      <created>1659026803471</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1659026803471</updated>
+    </task>
+    <option name="localTasksCounter" value="2" />
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Initial" />
+    <option name="LAST_COMMIT_MESSAGE" value="Initial" />
+  </component>
+</project>
